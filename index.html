@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Мой PDF</title>
+  <style>
+    html,body { height:100%; margin:0; }
+    .viewer { width:100%; height:100vh; border:0; }
+    .no-view { display:flex; align-items:center; justify-content:center; height:100vh; font-family:Arial, sans-serif; padding:1rem; text-align:center; }
+    a.button { background:#0366d6; color:#fff; padding:.6rem 1rem; text-decoration:none; border-radius:6px; }
+  </style>
+</head>
+<body>
+  <!-- iframe на Google Drive preview -->
+  <iframe class="viewer" src="https://drive.google.com/file/d/1gEr4bJpWKBvBqXM_Teq9dvIHruY1UVTS/preview" allowfullscreen></iframe>
+
+  <!-- Фоллбек (если встраивание заблокировано) -->
+  <noscript>
+    <div class="no-view">
+      <div>
+        <p>Браузер не показывает встраиваемые PDF. <a class="button" href="https://drive.google.com/file/d/1gEr4bJpWKBvBqXM_Teq9dvIHruY1UVTS/view?usp=sharing" target="_blank" rel="noopener">Открыть PDF в новой вкладке</a></p>
+      </div>
+    </div>
+  </noscript>
+</body>
+</html>
