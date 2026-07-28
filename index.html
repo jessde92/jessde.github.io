@@ -4,24 +4,64 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Мой PDF</title>
+  <meta name="description" content="Просмотр PDF (с Google Drive) на главной странице." />
   <style>
-    html,body { height:100%; margin:0; }
-    .viewer { width:100%; height:100vh; border:0; }
-    .no-view { display:flex; align-items:center; justify-content:center; height:100vh; font-family:Arial, sans-serif; padding:1rem; text-align:center; }
-    a.button { background:#0366d6; color:#fff; padding:.6rem 1rem; text-decoration:none; border-radius:6px; }
+    :root{ --accent:#0366d6; --bg:#f6f8fa; --text:#0b0f14 }
+    html,body{height:100%;margin:0;font-family:Inter, Arial, Helvetica, sans-serif;color:var(--text);background:var(--bg)}
+    header{background:#fff;padding:1rem 1.25rem;border-bottom:1px solid #e6edf3;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    header h1{font-size:1rem;margin:0}
+    .actions{display:flex;gap:.5rem}
+    .button{background:var(--accent);color:#fff;padding:.5rem .75rem;border-radius:8px;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:.5rem}
+    .button.ghost{background:transparent;color:var(--accent);border:1px solid rgba(3,102,214,.12)}
+    main{height:calc(100vh - 64px);display:flex;flex-direction:column}
+    .viewer-wrap{flex:1;position:relative}
+    .viewer{width:100%;height:100%;border:0}
+    .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1rem;text-align:center}
+    .notice{font-size:.95rem;color:#333}
+    .small{font-size:.9rem;color:#555}
+    @media(max-width:600px){header{padding:.65rem}.button{padding:.4rem .6rem;font-size:.9rem}}
   </style>
 </head>
 <body>
-  <!-- iframe на Google Drive preview -->
-  <iframe class="viewer" src="https://drive.google.com/file/d/1gEr4bJpWKBvBqXM_Teq9dvIHruY1UVTS/preview" allowfullscreen></iframe>
+  <header>
+    <h1>Просмотр PDF — Главная</h1>
+    <div class="actions">
+      <a class="button" id="openBtn" href="https://drive.google.com/file/d/1gEr4bJpWKBvBqXM_Teq9dvIHruY1UVTS/view?usp=sharing" target="_blank" rel="noopener">Открыть в Google Drive</a>
+      <a class="button ghost" id="downloadBtn" href="https://drive.google.com/uc?export=download&id=1gEr4bJpWKBvBqXM_Teq9dvIHruY1UVTS" target="_blank" rel="noopener">Скачать</a>
+    </div>
+  </header>
 
-  <!-- Фоллбек (если встраивание заблокировано) -->
-  <noscript>
-    <div class="no-view">
-      <div>
-        <p>Браузер не показывает встраиваемые PDF. <a class="button" href="https://drive.google.com/file/d/1gEr4bJpWKBvBqXM_Teq9dvIHruY1UVTS/view?usp=sharing" target="_blank" rel="noopener">Открыть PDF в новой вкладке</a></p>
+  <main>
+    <div class="viewer-wrap">
+      <!-- PDF встраивается через Google Drive preview -->
+      <iframe id="pdfFrame" class="viewer" src="https://drive.google.com/file/d/1gEr4bJpWKBvBqXM_Teq9dvIHruY1UVTS/preview" allowfullscreen></iframe>
+
+      <!-- фоллбек: показывается если iframe не загрузился / встраивание заблокировано -->
+      <div id="fallback" class="fallback" aria-hidden="true" style="display:none;">
+        <div>
+          <p class="notice">Встраивание PDF заблокировано вашим браузером или политикой сайта. Нажмите "Открыть в Google Drive" или "Скачать".</p>
+          <p class="small">Если вы видите эту страницу, убедитесь, что файл в Google Drive доступен "Anyone with the link — Viewer".</p>
+        </div>
       </div>
     </div>
-  </noscript>
+  </main>
+
+  <script>
+    // Пытаемся обнаружить, отображается ли iframe (проверка по высоте содержимого не всегда доступна из-за кросс-домена)
+    // Используем таймаут: если iframe не отработал событие load за 3 сек, покажем фоллбек.
+    (function(){
+      var iframe = document.getElementById('pdfFrame');
+      var fallback = document.getElementById('fallback');
+      var loaded = false;
+      function showFallback(){
+        if(!loaded){
+          fallback.style.display = 'flex';
+        }
+      }
+      iframe.addEventListener('load', function(){ loaded = true; fallback.style.display = 'none'; });
+      // Если load не сработает (например, блокировка), покажем фоллбек через 3s
+      setTimeout(showFallback, 3000);
+    })();
+  </script>
 </body>
 </html>
